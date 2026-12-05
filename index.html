@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lunair: өкпе дыбысын талдау</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f5;--card:#fff;--ink:#14201f;--mute:#5b6b69;--line:#d5dedc;--acc:#0f766e;--accfg:#fff;--wh:#b45309;--cr:#be123c;--ok:#15803d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1514;--card:#142120;--ink:#e6f0ee;--mute:#93a8a5;--line:#27403d;--acc:#2dd4bf;--accfg:#06201d;--wh:#fbbf24;--cr:#fb7185;--ok:#4ade80}}
+:root[data-theme="dark"]{--bg:#0d1514;--card:#142120;--ink:#e6f0ee;--mute:#93a8a5;--line:#27403d;--acc:#2dd4bf;--accfg:#06201d;--wh:#fbbf24;--cr:#fb7185;--ok:#4ade80}
+*{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PT Sans",system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.15;margin:8px 0 6px}
+h2{font-size:1.1rem;margin:0 0 10px}
+p.lead{color:var(--mute);max-width:62ch;margin:0 0 18px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px;padding:0;list-style:none}
+.steps li{flex:1 1 120px;padding:8px 10px;border:1px solid var(--line);border-left:4px solid var(--line);border-radius:6px;background:var(--card);color:var(--mute);font-size:.9rem}
+.steps li.on{border-left-color:var(--acc);color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:9px 14px}
+button.p,.btn.p{background:var(--acc);color:var(--accfg);border-color:var(--acc);font-weight:700}
+button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+button.rec{background:var(--cr);border-color:var(--cr);color:#fff}
+.mute{color:var(--mute);font-size:.9rem}
+.cv{width:100%;height:220px;display:block;border-radius:6px;background:#0a1110}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.bar{margin:8px 0}.bar span{display:flex;justify-content:space-between}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:3px}
+.bar b{display:block;height:100%;width:0;transition:width .4s}
+.verdict{font-size:1.35rem;font-weight:700;margin:0 0 4px}
+.warn{border-left:4px solid var(--wh);padding:8px 12px;background:var(--bg);border-radius:6px;font-size:.92rem;margin-top:10px}
+label.sl{display:block;margin:8px 0}label.sl input{width:100%}
+ul.pos{margin:6px 0 0;padding-left:20px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}.legend em{font-style:normal;font-size:.85rem;color:var(--mute)}
+.legend em:before{content:"";display:inline-block;width:12px;height:4px;margin-right:6px;vertical-align:middle;background:var(--c)}
+.hi{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:10px 0}.hi:first-child{border-top:0}.hi small{display:block}input.t{font:inherit;width:100%;max-width:380px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);margin-bottom:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>Lunair</h1>
+<p class="lead">Өкпе тыныс дыбысын жазыңыз немесе жүктеңіз. Қосымша сигналды сүзіп, спектрограмма жасап, сырылдау мен крепитацияны іздейді және ықтимал себептерін көрсетеді.</p>
+
+<ol class="steps" id="steps">
+<li>Деректер</li><li>Өңдеу</li><li>Белгілер</li><li>Жіктеу</li><li>Нәтиже</li>
+</ol>
+
+<section class="card">
+<h2>1. Дыбыс көзі</h2>
+<input id="lbl" class="t" type="text" maxlength="60" placeholder="Жазба белгісі, мысалы: науқас аты (міндетті емес)" aria-label="Жазба белгісі">
+<div class="row">
+<label class="btn p" tabindex="-1">Аудио жүктеу<input id="file" type="file" accept="audio/*" hidden></label>
+<button id="rec">Микрофоннан жазу</button>
+<button id="play" disabled>Тыңдау</button>
+</div>
+<div class="row" style="margin-top:10px">
+<span class="mute">Үлгі дыбыстар:</span>
+<button data-demo="normal">Қалыпты</button>
+<button data-demo="wheeze">Сырылдау</button>
+<button data-demo="crackle">Крепитация</button>
+<button data-demo="both">Екеуі де</button>
+</div>
+<p class="mute" id="src" style="margin:10px 0 0">Файл таңдалмаған. Стетоскоп микрофонынан 10–20 секундтық жазба жақсы нәтиже береді.</p>
+</section>
+
+<section class="card">
+<h2>2. Спектрограмма (0–1500 Гц)</h2>
+<canvas id="cv" class="cv" aria-label="Спектрограмма"></canvas>
+<div class="legend"><em style="--c:var(--wh)">сырылдау кезеңдері</em><em style="--c:var(--cr)">крепитация импульстері</em></div>
+</section>
+
+<div class="grid">
+<section class="card">
+<h2>3. Нәтиже</h2>
+<p class="verdict" id="verdict">Дыбыс күтілуде</p>
+<div class="mute" id="vsub">Жазба жүктелгеннен кейін талдау автоматты түрде басталады.</div>
+<div class="bar"><span>Қалыпты <b id="tn">0%</b></span><i><b id="bn" style="background:var(--ok)"></b></i></div>
+<div class="bar"><span>Сырылдау (wheeze) <b id="tw">0%</b></span><i><b id="bw" style="background:var(--wh)"></b></i></div>
+<div class="bar"><span>Крепитация (crackles) <b id="tc">0%</b></span><i><b id="bc" style="background:var(--cr)"></b></i></div>
+<div id="stats" class="mute"></div>
+</section>
+<section class="card">
+<h2>Ықтимал себептер</h2>
+<div id="pos" class="mute">Талдаудан кейін көрсетіледі.</div>
+<div class="warn">Бұл скрининг прототипі, медициналық диагноз емес. Нәтижені дәрігер аускультациямен, рентгенмен және клиникалық деректермен тексеруі керек.</div>
+</section>
+</div>
+
+<section class="card">
+<h2>Импульс параметрлері</h2>
+<label class="sl">Сырылдау сезімталдығы: тонның айқындық шегі <b id="v1">8</b>
+<input id="s1" type="range" min="5" max="14" step="0.5" value="8"></label>
+<label class="sl">Крепитация сезімталдығы: импульс шегі <b id="v2">4</b>
+<input id="s2" type="range" min="2.5" max="8" step="0.5" value="4"></label>
+<p class="mute" style="margin:6px 0 0">Тәсіл: 8 кГц, терезе 1024, қадам 256, жолақ 100–1000 Гц. Бұл ережеге негізделген талдау; нақты оқытылған модельді келесі қадамда қосуға болады.</p>
+</section>
+<section class="card">
+<div class="row" style="justify-content:space-between"><h2 style="margin:0">Тарих</h2><button id="hclear" hidden>Тарихты тазалау</button></div>
+<p class="mute">Нәтижелер тек осы құрылғының браузерінде сақталады, аудио сақталмайды. Соңғы 50 талдау көрсетіледі.</p>
+<div id="hist"></div>
+</section>
+</main>
+<script>
+(function(){
+var SR=8000,N=1024,H=256,sig=null,last=null,$=function(i){return document.getElementById(i)};
+function step(n){var l=$("steps").children;for(var i=0;i<l.length;i++)l[i].className=i<n?"on":""}
+function fft(re,im){var n=re.length,i,j=0,b,t;for(i=1;i<n;i++){b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+for(var len=2;len<=n;len<<=1){var a=-2*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a);for(i=0;i<n;i+=len){var cr=1,ci=0;for(var k=0;k<len/2;k++){var u=i+k,v=u+len/2,xr=re[v]*cr-im[v]*ci,xi=re[v]*ci+im[v]*cr;re[v]=re[u]-xr;im[v]=im[u]-xi;re[u]+=xr;im[u]+=xi;t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}}
+async function toSig(ab){var AC=window.AudioContext||window.webkitAudioContext,ac=new AC(),d=await ac.decodeAudioData(ab);ac.close();
+var oc=new OfflineAudioContext(1,Math.max(1,Math.floor(d.duration*SR)),SR),s=oc.createBufferSource();s.buffer=d;s.connect(oc.destination);s.start();
+var r=await oc.startRendering();return r.getChannelData(0).slice()}
+function analyze(x){
+var nb=N/2,fr=Math.max(0,Math.floor((x.length-N)/H)+1),win=new Float64Array(N),i,f,k;
+for(i=0;i<N;i++)win[i]=.5-.5*Math.cos(2*Math.PI*i/N);
+var bw=SR/N,lo=Math.round(100/bw),hi=Math.round(1000/bw),re=new Float64Array(N),im=new Float64Array(N);
+var spec=[],prom=[],pk=[],en=[],tot=0;
+for(f=0;f<fr;f++){for(i=0;i<N;i++){re[i]=x[f*H+i]*win[i];im[i]=0}fft(re,im);
+var mag=new Float32Array(nb),m=0,p=lo,s=0;
+for(k=0;k<nb;k++)mag[k]=Math.sqrt(re[k]*re[k]+im[k]*im[k]);
+for(k=lo;k<=hi;k++){s+=mag[k];if(mag[k]>m){m=mag[k];p=k}}
+spec.push(mag);prom.push(m/(s/(hi-lo+1)+1e-9));pk.push(p);en.push(s);tot+=s}
+var meanE=tot/Math.max(1,fr),thW=+$("s1").value,thC=+$("s2").value;
+var wf=new Uint8Array(fr),run=0,wCount=0;
+function flush(end){if(run>=5){for(var j=end-run;j<end;j++)wf[j]=1;wCount+=run}run=0}
+for(f=0;f<fr;f++){var cand=prom[f]>=thW&&en[f]>.3*meanE;
+if(cand&&(run===0||Math.abs(pk[f]-pk[f-1])<=4))run++;else{flush(f);if(cand)run=1}}
+flush(fr);
+var n=x.length,cs=new Float64Array(n+1);for(i=0;i<n;i++)cs[i+1]=cs[i]+x[i];
+var w=20,hp=new Float64Array(n),ch=new Float64Array(n+1);
+for(i=0;i<n;i++){var a=Math.max(0,i-w),b=Math.min(n,i+w+1);hp[i]=Math.abs(x[i]-(cs[b]-cs[a])/(b-a));ch[i+1]=ch[i]+hp[i]}
+var bl=400,ev=[],last=-1e9,rms=0;
+for(i=0;i<n;i++){rms+=x[i]*x[i];var a2=Math.max(0,i-bl),b2=Math.min(n,i+bl+1),base=(ch[b2]-ch[a2])/(b2-a2);
+if(hp[i]>thC*base&&hp[i]>.01&&i-last>.03*SR){ev.push(i);last=i}}
+rms=Math.sqrt(rms/Math.max(1,n));
+var dur=n/SR,wRatio=fr?wCount/fr:0,cRate=ev.length/Math.max(.1,dur);
+return{spec:spec,wf:wf,ev:ev,fr:fr,dur:dur,rms:rms,wRatio:wRatio,wSec:wCount*H/SR,cRate:cRate,cN:ev.length}}
+function draw(r){
+var cv=$("cv"),K=Math.round(1500/(SR/N)),W=Math.max(1,r.fr),c=cv.getContext("2d");cv.width=W;cv.height=K;
+var img=c.createImageData(W,K),mx=-1e9,f,k;
+for(f=0;f<W;f++)for(k=0;k<K;k++){var v=Math.log(r.spec[f][k]+1e-6);if(v>mx)mx=v}
+for(f=0;f<W;f++)for(k=0;k<K;k++){var t=(Math.log(r.spec[f][k]+1e-6)-(mx-6))/6;t=Math.max(0,Math.min(1,t));
+var o=((K-1-k)*W+f)*4;img.data[o]=255*Math.min(1,1.8*t);img.data[o+1]=255*Math.max(0,Math.min(1,2*t-.8));img.data[o+2]=255*(t<.5?.25+.5*t:Math.max(0,.5-(t-.5)*1.2));img.data[o+3]=255}
+c.putImageData(img,0,0);
+var cs=getComputedStyle(document.documentElement);
+c.fillStyle=cs.getPropertyValue("--wh").trim()||"#fbbf24";
+for(f=0;f<W;f++)if(r.wf[f])c.fillRect(f,0,1,Math.max(3,K*.04));
+c.fillStyle=cs.getPropertyValue("--cr").trim()||"#fb7185";
+r.ev.forEach(function(i){var x=Math.round(i/H);c.fillRect(x,K-Math.max(6,K*.08),2,Math.max(6,K*.08))})}
+function pct(v){return Math.round(v*100)+"%"}
+function show(r){
+var ws=Math.min(1,r.wRatio/.25),cs=Math.min(1,r.cRate/3),isW=r.wRatio>.06&&r.wSec>=.3,isC=r.cN>=3&&r.cRate>=.7,nm=Math.max(0,1-Math.max(ws,cs));
+$("tn").textContent=pct(nm);$("tw").textContent=pct(ws);$("tc").textContent=pct(cs);
+$("bn").style.width=pct(nm);$("bw").style.width=pct(ws);$("bc").style.width=pct(cs);
+var v,p;
+if(isW&&isC){v="Сырылдау және крепитация анықталды";p=["Бронхопневмония","ӨСОА (COPD) асқынуы","Өкпе ісінуі (жүрек жеткіліксіздігі)"]}
+else if(isW){v="Сырылдау (wheeze) анықталды";p=["Бронх демікпесі (астма)","ӨСОА (COPD)","Өткір бронхит","Бөгде зат немесе бронх тарылуы"]}
+else if(isC){v="Крепитация (crackles) анықталды";p=["Пневмония","Өкпе фиброзы","Өкпе ісінуі (жүрек жеткіліксіздігі)","Бронхоэктаз"]}
+else{v="Патология белгілері анықталмады";p=[]}
+$("verdict").textContent=v;last={v:v,nm:nm,ws:ws,cs:cs,p:p};
+var sub=[];if(r.dur<4)sub.push("Жазба тым қысқа, кемінде 5–10 секунд жазыңыз.");if(r.rms<.005)sub.push("Сигнал өте әлсіз, микрофонды кеудеге тығызырақ қойыңыз.");
+$("vsub").textContent=sub.join(" ")||(p.length?"Төмендегілер тек ықтимал нұсқалар.":"Дыбыс қалыпты тыныс үлгісіне жақын.");
+$("stats").textContent="Ұзақтығы "+r.dur.toFixed(1)+" с. Сырылдау "+r.wSec.toFixed(1)+" с. Крепитация "+r.cN+" импульс ("+r.cRate.toFixed(1)+"/с).";
+$("pos").innerHTML=p.length?"<ul class='pos'>"+p.map(function(a){return"<li>"+a+"</li>"}).join("")+"</ul><p class='mute'>Ықтималдықты тек дәрігер растай алады.</p>":"Белгі табылмады. Симптомдар болса, дәрігерге қаралыңыз.";
+}
+function run(save){if(!sig)return;step(2);setTimeout(function(){var r=analyze(sig);step(3);draw(r);setTimeout(function(){step(4);show(r);step(5);if(typeof save==="string")addHist(save,r)},120)},60)}
+function setSig(x,name){sig=x;$("src").textContent=name;$("play").disabled=false;step(1);run(name)}
+$("file").onchange=async function(e){var f=e.target.files[0];if(!f)return;try{setSig(await toSig(await f.arrayBuffer()),f.name)}catch(err){$("src").textContent="Файлды оқу мүмкін болмады. WAV немесе MP3 форматын қолданып көріңіз."}};
+var mr=null,chunks=[],tm=null;
+$("rec").onclick=async function(){
+if(mr){mr.stop();return}
+try{var st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+mr=new MediaRecorder(st);chunks=[];mr.ondataavailable=function(e){chunks.push(e.data)};
+mr.onstop=async function(){clearTimeout(tm);st.getTracks().forEach(function(t){t.stop()});mr=null;$("rec").textContent="Микрофоннан жазу";$("rec").className="";
+try{setSig(await toSig(await new Blob(chunks).arrayBuffer()),"Микрофон жазбасы")}catch(err){$("src").textContent="Жазбаны өңдеу мүмкін болмады."}};
+mr.start();$("rec").textContent="Тоқтату";$("rec").className="rec";$("src").textContent="Жазылып жатыр, ең көбі 20 секунд.";tm=setTimeout(function(){if(mr)mr.stop()},20000)}
+catch(err){$("src").textContent="Микрофонға рұқсат берілмеді. Браузер баптауларынан рұқсат беріңіз."}};
+var au=null;
+function toWav(x){var n=x.length,buf=new ArrayBuffer(44+n*2),v=new DataView(buf),i,pk=0;
+function ws(o,s){for(var q=0;q<s.length;q++)v.setUint8(o+q,s.charCodeAt(q))}
+for(i=0;i<n;i++){var a=Math.abs(x[i]);if(a>pk)pk=a}var g=pk>0?.9/pk:1;
+ws(0,"RIFF");v.setUint32(4,36+n*2,true);ws(8,"WAVE");ws(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,SR,true);v.setUint32(28,SR*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);ws(36,"data");v.setUint32(40,n*2,true);
+for(i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]*g))*32767,true);
+return new Blob([buf],{type:"audio/wav"})}
+$("play").onclick=function(){if(!sig)return;var b=$("play");
+if(au&&!au.paused){au.pause();au.currentTime=0;b.textContent="Тыңдау";return}
+try{if(au)URL.revokeObjectURL(au.src);
+au=new Audio(URL.createObjectURL(toWav(sig)));au.onended=function(){b.textContent="Тыңдау"};
+var pr=au.play();if(pr&&pr.catch)pr.catch(function(e){$("src").textContent="Дыбысты ойнату мүмкін болмады: "+e.message;b.textContent="Тыңдау"});
+b.textContent="Тоқтату"}catch(e){$("src").textContent="Дыбысты ойнату мүмкін болмады: "+e.message}};
+function synth(kind){var n=12*SR,x=new Float32Array(n),lp=0,ph=0,i,j;
+for(i=0;i<n;i++){var t=i/SR,c=t%3.6,env=c<1.6?Math.pow(Math.sin(Math.PI*c/1.6),2):(c>=1.8&&c<3.2?.6*Math.pow(Math.sin(Math.PI*(c-1.8)/1.4),2):.02);
+lp=lp*.7+.3*(Math.random()-.5);x[i]+=env*lp*1.6+.004*(Math.random()-.5);
+if((kind==="wheeze"||kind==="both")&&c>=1.8&&c<3.2){ph+=2*Math.PI*(420+15*Math.sin(2*Math.PI*.5*t))/SR;x[i]+=.28*env*(Math.sin(ph)+.5*Math.sin(2*ph))}
+if((kind==="crackle"||kind==="both")&&c<1.6&&env>.15&&Math.random()<7/SR){for(j=0;j<70&&i+j<n;j++)x[i+j]+=.7*Math.exp(-j/12)*Math.sin(2*Math.PI*600*j/SR)}}
+return x}
+document.querySelectorAll("[data-demo]").forEach(function(b){b.onclick=function(){setSig(synth(b.dataset.demo),"Үлгі: "+b.textContent+" (синтетикалық дыбыс)")}});
+function rerun(){$("v1").textContent=$("s1").value;$("v2").textContent=$("s2").value;run()}
+var KEY="breath_history_v1",ct=null;
+function loadH(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return[]}}
+function saveH(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function addHist(name,r){if(!last)return;var l=$("lbl").value.trim(),a=loadH();a.unshift({t:Date.now(),n:(l?l+": ":"")+name,v:last.v,nm:Math.round(last.nm*100),w:Math.round(last.ws*100),c:Math.round(last.cs*100),d:+r.dur.toFixed(1),p:last.p});saveH(a.slice(0,50));renderH()}
+function renderH(){var a=loadH(),el=$("hist");$("hclear").hidden=!a.length;
+if(!a.length){el.innerHTML="<p class='mute'>Тарих бос. Әр талдау осында автоматты түрде сақталады.</p>";return}
+el.innerHTML=a.map(function(h,i){var d;try{d=new Date(h.t).toLocaleString("kk-KZ")}catch(e){d=new Date(h.t).toLocaleString()}
+return "<div class='hi'><div><b>"+esc(h.v)+"</b><small class='mute'>"+esc(h.n)+"</small><small class='mute'>"+esc(d)+", "+h.d+" с</small><small>Қалыпты "+h.nm+"%, сырылдау "+h.w+"%, крепитация "+h.c+"%</small>"+(h.p&&h.p.length?"<small class='mute'>Ықтимал: "+esc(h.p.join(", "))+"</small>":"")+"</div><button data-del='"+i+"' aria-label='Өшіру'>Өшіру</button></div>"}).join("")}
+$("hist").onclick=function(e){var i=e.target.getAttribute&&e.target.getAttribute("data-del");if(i===null||i===undefined)return;var a=loadH();a.splice(+i,1);saveH(a);renderH()};
+$("hclear").onclick=function(){var b=this;if(ct){clearTimeout(ct);ct=null;saveH([]);b.textContent="Тарихты тазалау";renderH();return}b.textContent="Растау: бәрін өшіру";ct=setTimeout(function(){ct=null;b.textContent="Тарихты тазалау"},3000)};
+renderH();
+$("s1").oninput=rerun;$("s2").oninput=rerun;step(0);
+})();
+</script>
+</body>
+</html>
